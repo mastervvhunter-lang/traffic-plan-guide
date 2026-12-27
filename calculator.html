@@ -144,7 +144,7 @@ dialog .row{gap:7px;flex-wrap:wrap}
 </section>
 <section id="plans"><div class="row sectionTitle"><h2>套餐明细</h2><span class="sub">可单独调整各家的扣量倍率</span></div>
 <div class="tableWrap card" style="padding:0"><table><thead><tr><th>服务商</th><th>所选套餐</th><th>扣量倍率</th><th>计费需求 / 额度</th><th>标称每 100 GB</th></tr></thead><tbody id="rows"></tbody></table></div>
-<p class="sub" id="notes">倍率可调。月付显示单期，流量包显示全期。默认 1 倍用于统一比较，百变小樱部分专线按 1.5–2 倍扣量，秒秒云的实际倍率需向商家确认。</p></section>
+<p class="sub" id="notes">月付显示单期，流量包显示全期。默认 1 倍用于统一比较，百变小樱部分专线按 1.5–2 倍扣量，秒秒云的实际倍率需向商家确认。</p></section>
 <section id="evidence"><div class="row sectionTitle"><h2>稳定性记录</h2><span class="sub">公开样本 · 2026 年</span></div>
 <div class="records" id="records"></div>
 <details><summary>怎么算费用？数据有哪些限制？</summary>
@@ -153,11 +153,11 @@ dialog .row{gap:7px;flex-wrap:wrap}
 <div id="catalog"></div>
 <p>样本来自第三方测评，测试时间、地区和通过标准有差别。不能由此推算全年在线率。建议先小额短测，在同一网络连续三个晚上记录连接失败、卡顿和实际扣量。</p>
 </details></section>
-<footer>流量账本 · 2026-12-27 整理。价格以结算页为准。计算器离线运行，资料链接会打开外部网站，第三方网站可能含推广内容。</footer>
+<footer>流量账本 · 2026-12-27 整理。价格以结算页为准。计算器离线运行，资料链接会打开外部网站，第三方网站可能含商业链接。</footer>
 </main>
 <dialog id="editor" aria-labelledby="editor-title">
 <div class="row"><h2 id="editor-title">生成推荐文案</h2><button id="close" aria-label="关闭">×</button></div>
-<p class="sub">根据当前预算生成对比清单。个人邀请链接可留空，仅在本页内存中处理。填入的链接会随文案公开，请勿使用订阅地址或凭证。</p>
+<p class="sub">根据当前预算生成对比清单。已预填作者的邀请链接，可删除或替换。仅导出额度够用的方案对应的链接。链接将随文案公开，请勿填入订阅地址或凭证。</p>
 <div id="links" class="links"></div>
 <label for="preview">文案预览</label><textarea id="preview" rows="8" readonly></textarea>
 <div id="status" role="status"></div>
@@ -166,16 +166,16 @@ dialog .row{gap:7px;flex-wrap:wrap}
 <script id="model">
 "use strict";
 const providers = [
-  {id:"jin", name:"锦云", color:"#3659d6", fit:"日常月付", period:"月", plans:[[50,600,"体验版"],[100,900,"日常版"]],
+  {id:"jin", invite:"https://jybdw1.wanhlj.com:8888/#/register?code=RlUm55Xy", name:"锦云", color:"#3659d6", fit:"日常月付", period:"月", plans:[[50,600,"体验版"],[100,900,"日常版"]],
     evidence:"12 月 26 日同一天，14:58 测试通过 12/20，20:00 通过 18/20，均速约 2.9 MB/s。部分地区有短时抖动。批次通过数不能换算为全年在线率。",
     note:"适合先试晚间表现，部分地区有短时抖动。", price:"https://siilas.com/airport/jinyun/", review:"jinyun"},
-  {id:"miao", name:"秒秒云", color:"#07887b", fit:"低预算大流量", period:"30 天", plans:[[128,600,"探花"],[256,900,"榜眼"],[512,1600,"状元"]],
+  {id:"miao", invite:"https://141.11.77.26/#/register?code=DRjc2i9v", name:"秒秒云", color:"#07887b", fit:"低预算大流量", period:"30 天", plans:[[128,600,"探花"],[256,900,"榜眼"],[512,1600,"状元"]],
     evidence:"11 月 9 日晚间的 4K 视频样本中，既有顺畅播放也有明显卡顿。12 月 13 日更新的是价格。若常看高清视频，建议先试一个周期。",
     note:"同价位额度较大，晚间视频有卡顿记录。", price:"https://siilas.com/airport/miaomiaoyun/", review:"miaomiaoyun"},
-  {id:"ying", name:"百变小樱", color:"#8553bf", fit:"专线体验", period:"月", plans:[[200,2500,"Pro 初级"],[400,4800,"Pro 中级"],[1000,8800,"Pro 高级"]],
+  {id:"ying", invite:"https://www.bbxy01.pro/v2/register?code=7wmcV5Ik", name:"百变小樱", color:"#8553bf", fit:"专线体验", period:"月", plans:[[200,2500,"Pro 初级"],[400,4800,"Pro 中级"],[1000,8800,"Pro 高级"]],
     evidence:"12 月 14 日 21 时达标 46/54，22 时为 40/54。另一次 12 月 13 日 23:03 仅 32/54 达标。主力专线有较快样本，深夜要看常用线路。",
     note:"部分专线扣量 1.5–2 倍，200 GB 约能传输 100–133 GB。", review:"baibianxiaoying"},
-  {id:"mo", name:"魔戒", color:"#c57129", fit:"低频备用", period:"总量", pack:true, plans:[[130,1990,"130 GB"],[210,2990,"210 GB"],[420,5200,"420 GB"]],
+  {id:"mo", invite:"https://www.mojie.me/#/register?code=ewzc8Ypw", name:"魔戒", color:"#c57129", fit:"低频备用", period:"总量", pack:true, plans:[[130,1990,"130 GB"],[210,2990,"210 GB"],[420,5200,"420 GB"]],
     evidence:"10 月 25 日上午抽测中有可播放 4K 的线路，也有部分节点超时。缺少可比较的晚高峰数据。低频使用前先确认重购时的余量规则。",
     note:"按总量使用，部分节点曾超时，晚高峰资料不足。", price:"https://routeclover.com/sites/mojie/", review:"mojie"}
 ];
@@ -239,7 +239,6 @@ function makeText(data,gb,periods,links,markdown){
   const shown=data.filter(x=>x.cost!==null).sort((a,b)=>a.cost-b.cost);
   const sponsored=shown.filter(x=>links[x.p.id]);
   const lines=[(markdown?"# ":"")+"流量账本｜每期 "+gb+" GB，用 "+periods+" 期要花多少钱？",""];
-  if(sponsored.length)lines.push("推广说明：本文含个人邀请链接，通过链接购买我可能获得佣金。排序只按收录套餐的预计总支出计算。","");
   if(markdown)lines.push("| 服务商 | 套餐 | 倍率 | 总支出 | 选择建议 |","| --- | --- | ---: | ---: | --- |");
   for(const x of shown){
     const {p,label,cost,factor}=x;
@@ -249,7 +248,7 @@ function makeText(data,gb,periods,links,markdown){
   const missed=data.filter(x=>x.cost===null);
   if(missed.length)lines.push("","收录档位不足："+missed.map(x=>x.p.name+"（"+x.factor+"×）").join("、")+"。");
   if(sponsored.length){
-    lines.push("","个人邀请链接（推广）");
+    lines.push("","邀请注册");
     for(const {p} of sponsored)lines.push(markdown?"- ["+p.name+" 邀请入口](<"+links[p.id]+">)":p.name+" "+links[p.id]);
   }
   lines.push("","2026-12-27 整理。月付按期续费，秒秒云每期 30 天，魔戒按总量用完再购。价格以实际结算为准。第三方短测仅供参考，建议先小额试用。");
@@ -293,7 +292,10 @@ function render(){
   $("summary").textContent=(enough===1?"仅有一组足额方案，需确认可重购。":"按当前用量，")+winners.join("、")+(winners.length>1?" 并列最低，":" ")+periods+" 期合计 "+money(best.cost)+"，平均每期 "+money(Math.round(best.cost/periods))+"。";
   $("rows").innerHTML=data.map(x=>{
     const p=x.p;
-    const vals=[who(p),x.label,"<select aria-label='"+p.name+"扣量倍率' data-pid='"+p.id+"'>"+optionList(x.factor)+"</select>",x.need+" / "+(x.cap??"—")+" GB",x.unit?"¥"+x.unit:"—"];
+    const entry=p.invite && x.cost!==null
+      ? '<a style="font-size:13px" href="'+p.invite+'" target="_blank" rel="sponsored nofollow noopener noreferrer">邀请注册 ↗</a>'
+      : "";
+    const vals=[who(p)+entry,x.label,"<select aria-label='"+p.name+"扣量倍率' data-pid='"+p.id+"'>"+optionList(x.factor)+"</select>",x.need+" / "+(x.cap??"—")+" GB",x.unit?"¥"+x.unit:"—"];
     const titles=["服务商","所选套餐","扣量倍率","计费需求 / 额度","标称每 100 GB"];
     return "<tr>"+vals.map((v,i)=>'<td data-title="'+titles[i]+'">'+v+"</td>").join("")+"</tr>";
   }).join("");
@@ -316,6 +318,7 @@ choices("duration",[1,3,6,12]," 期");
 $("records").innerHTML=providers.map(p=>'<article class="card record"><div class="row"><h3>'+who(p)+'</h3><span class="sub">'+p.fit+'</span></div><p>'+p.evidence+'</p><a target="_blank" rel="noopener noreferrer" href="'+reviewUrl(p)+'">查看测评 ↗</a>'+(p.price?'<a target="_blank" rel="noopener noreferrer" href="'+p.price+'">核对套餐 ↗</a>':'')+'</article>').join("");
 $("catalog").innerHTML=providers.map(p=>'<p><strong>'+p.name+'（'+p.period+'）</strong>　'+p.plans.map(([size,price])=>money(price)+" / "+size+" GB").join("　")+'</p>').join("");
 $("links").innerHTML=providers.map(p=>'<label>'+p.name+'<input autocomplete="off" spellcheck="false" id="url-'+p.id+'" type="url" placeholder="https://…（选填）"></label>').join("");
+for(const p of providers)$("url-"+p.id).value=p.invite||"";
 function draft(markdown=false){
   const urls={};
   $("status").textContent="";
