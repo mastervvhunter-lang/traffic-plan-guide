@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>流量账本 · 机场套餐预算计算器</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#18233a;--muted:#596981;--line:#dfe5ef;--blue:#354ed8;--paper:#f5f7fb;--faint:#edf1ff;color:var(--ink);background:var(--paper);font:15px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums;scroll-behavior:smooth}
+body,h1,h2,h3,p{margin:0}
+main,.nav{width:min(1152px,92%);margin:auto}
+a{color:var(--blue);text-underline-offset:4px}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid #cbd5e4;border-radius:9px;background:white;padding:7px 12px;min-width:0}
+button,select,input[type=range]{cursor:pointer}
+button:hover,select:hover{border-color:var(--blue);color:var(--blue)}
+:focus-visible{outline:3px solid #8093ff;outline-offset:3px}
+button:active{transform:translateY(1px)}
+header{background:white;border-bottom:1px solid var(--line)}
+.nav,.row,.brand,nav{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.nav{min-height:74px}
+.brand{font-size:21px;font-weight:800;gap:10px}
+nav{gap:26px;font-size:14px}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover{text-decoration:underline}
+.action{color:white;background:var(--blue);border-color:var(--blue);font-weight:600;padding:9px 17px}
+.action:hover{color:white;background:#243ab9}
+.hero{padding:36px 0 25px}
+h1{font-size:clamp(30px,4vw,43px);letter-spacing:-.04em;line-height:1.36}
+.hero p,.sub,small,footer{color:var(--muted)}
+.hero p{margin-top:7px}
+.stamp{font-size:13px;color:var(--muted);white-space:nowrap}
+.grid{display:grid;grid-template-columns: minmax(305px, .77fr) minmax(0,1.38fr);gap:20px}
+.card,details{background:white;border:1px solid var(--line);border-radius:18px}
+.card{padding:24px 26px;box-shadow:0 4px 12px #243c6a04}
+.control{background:#192749;color:white;border-color:#192749;display:flex;flex-direction:column;justify-content:space-between;gap:18px;overflow:hidden}
+.control .sub,.control small{color:#becce8}
+.usage{display:flex;align-items:baseline;gap:9px;margin:6px 0}
+#amount{background:transparent;padding:0;width:3.45ch;border:0;color:#fff;font-size:46px;line-height:1.3;font-weight:650;appearance:textfield;border-radius:4px}
+#amount::-webkit-inner-spin-button,#amount::-webkit-outer-spin-button{appearance:none}
+.unit{color:#ccdcfa;font-size:20px}
+input[type=range]{width:100%;accent-color:#94b6ff;margin:10px 0 16px;padding:0}
+.choices{display:flex;gap:7px}
+.choices button{flex:1;font-size:14px;padding:7px 2px;background:#26375a;color:#dfe7ff;border:1px solid #445375}
+.choices button[aria-pressed=true],.choices button:hover{background:#e1ebff;color:#142e70;border-color:#e1ebff;font-weight:650}
+.choices button:focus-visible{outline-color:#ffe7ad}
+#duration{margin-top:9px}
+.rule{border-top:1px solid #39496c;padding-top:15px}
+h2{font-size:21px;letter-spacing:-.02em}
+h3{font-size:17px}
+.sub{font-size:13px;line-height:1.7}
+#results{margin:20px 0 12px;display:grid;gap:16px}
+.barline{display:grid;align-items:center;grid-template-columns:86px 1fr 80px;gap:16px}
+.who{display:flex;align-items:center;gap:8px;font-weight:650}
+.dot{width:11px;height:11px;flex:none;border-radius:3px;background:var(--tint)}
+.bar{height:10px;border-radius:8px;background:#eef1f7;overflow:hidden;margin:0 0 4px}
+.bar i{display:block;background:var(--tint);height:100%;border-radius:8px}
+.money{text-align:right;font-size:19px;font-weight:700}
+.na{font-size:13px;color:var(--muted);text-align:right}
+#summary{border-radius:10px;color:#263e9b;background:var(--faint);padding:11px 14px;font-size:14px}
+section{scroll-margin-top:20px}
+.sectionTitle{margin:32px 0 13px}
+.tableWrap{overflow:hidden}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
+th,td{padding:14px 20px;border-bottom:1px solid #e8ecf3}
+th{font-weight:500;font-size:13px;color:var(--muted);background:#f9faff}
+td:last-child,th:last-child{text-align:right}
+tr:last-child td{border:0}
+td select{padding:4px 8px}
+#notes{margin-top:10px}
+.records{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.record{padding:20px 22px}
+.record p{margin:9px 0;color:#394961;font-size:14px}
+.record a,details{font-size:14px}
+.record a+a{margin-left:16px}
+details{margin-top:20px;padding:15px 22px}
+summary{cursor:pointer;font-weight:650}
+details p{margin:8px 0}
+footer{margin:30px 0;font-size:13px}
+dialog{border:0;width:min(620px,94%);max-height:92dvh;color:var(--ink);padding:24px;border-radius:18px}
+dialog::backdrop{background:#0b163aa6}
+.links{display:grid;gap:10px;margin:14px 0}
+.links label{display:grid;grid-template-columns:80px 1fr;align-items:center;font-size:14px}
+textarea{display:block;width:100%;margin:10px 0;font-size:13px;resize:vertical;background:#f8faff}
+#status{color:#8c4218;min-height:26px;font-size:14px}
+#close{border:0;font-size:22px;padding:0 7px}
+#reset{padding:4px 12px;font-size:13px}
+@media(max-width:870px){
+.grid{grid-template-columns:1fr}
+.control{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.rule{grid-column:1/-1}
+th,td{padding:12px 9px}
+nav{gap:14px}
+}
+@media(max-width:690px){
+.nav{min-height:64px}
+.brand{font-size:18px}
+nav a,.stamp{display:none}
+.action{padding:8px 11px}
+.hero{padding:24px 0 18px}
+.control{display:flex;align-items:stretch}
+.card{padding:19px 17px}
+.grid,.records{grid-template-columns:1fr;gap:13px}
+h2{font-size:19px}
+.barline{grid-template-columns:74px 1fr 62px;gap:9px}
+.money{font-size:16px}
+.who{gap:5px;font-size:14px}
+.dot{width:9px;height:9px}
+table,tbody,tr,td{display:block}
+thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+tr{display:grid;grid-template-columns:1fr 1fr;gap:12px 8px;padding:16px;border-bottom:1px solid var(--line)}
+tr:last-child{border:0}
+td,td:last-child{border:0;padding:0;text-align:left}
+td:before{content:attr(data-title);display:block;color:var(--muted);font-size:12px}
+td:first-child{grid-column:1/-1}
+td:first-child:before{display:none}
+td:first-child .who{font-size:17px}
+dialog{padding:18px 15px}
+dialog .row{gap:7px;flex-wrap:wrap}
+.sectionTitle .sub{display:none}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+<div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#354ed8"/><path d="M10 29V22M20 29V15M30 29V9" stroke="white" stroke-width="5" stroke-linecap="round"/><circle cx="10" cy="12" r="3" fill="#99f1ce"/></svg>流量账本</div>
+<nav><a href="#plans">套餐明细</a><a href="#evidence">稳定性记录</a><button id="open" class="action">生成推荐文案 ↗</button></nav>
+</div></header>
+<main>
+<div class="hero row"><div><h1>每月用多少，怎么选？</h1><p>比较 4 家服务商的 11 档套餐。输入用量，看看实际要付多少钱。</p></div><span class="stamp">资料整理 &nbsp; 2026.12.27</span></div>
+<noscript>请开启浏览器的 JavaScript，或在项目 README 中直接查看价格表。</noscript>
+<section class="grid" aria-label="预算计算">
+<div class="card control">
+<div><label for="amount">每期实际用量</label><div class="usage"><input id="amount" type="number" value="100" min="1" max="999" inputmode="numeric"><span class="unit">GB</span></div>
+<input id="slider" type="range" min="1" max="999" value="100" aria-label="调整每期用量">
+<div id="quick" class="choices" role="group" aria-label="常用流量"></div></div>
+<div>预计使用周期<div id="duration" class="choices" role="group" aria-label="使用期数"></div></div>
+<div class="rule row"><small>月付按月算，30 天套餐按 30 天算</small><button id="reset">重置</button></div>
+</div>
+<div class="card"><div class="row"><h2>预计总支出</h2><span class="sub" id="total"></span></div>
+<div id="results"></div><p id="summary" aria-live="polite"></p></div>
+</section>
+<section id="plans"><div class="row sectionTitle"><h2>套餐明细</h2><span class="sub">可单独调整各家的扣量倍率</span></div>
+<div class="tableWrap card" style="padding:0"><table><thead><tr><th>服务商</th><th>所选套餐</th><th>扣量倍率</th><th>计费需求 / 额度</th><th>标称每 100 GB</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="sub" id="notes">倍率可调。月付显示单期，流量包显示全期。默认 1 倍用于统一比较，百变小樱部分专线按 1.5–2 倍扣量，秒秒云的实际倍率需向商家确认。</p></section>
+<section id="evidence"><div class="row sectionTitle"><h2>稳定性记录</h2><span class="sub">公开样本 · 2026 年</span></div>
+<div class="records" id="records"></div>
+<details><summary>怎么算费用？数据有哪些限制？</summary>
+<p>单期用量 × 扣量倍率＝单期计费需求。如果已经输入后台扣量，倍率选 1 即可。月付按每期够用的最低价档续费，余量不结转。秒秒云每 30 天为一期，12 期合计 360 天。总量包假设用完后可按相同标价继续购买，枚举组合取足额最低总价，先向商家确认重购规则。</p>
+<p>每 100 GB 标称成本＝套餐标价 ÷ 标称额度 × 100。整包预付或额度用不完时，按实际用量算的成本更高。仅比较下列档位，不计折扣、年付、手续费和体验包。</p>
+<div id="catalog"></div>
+<p>样本来自第三方测评，测试时间、地区和通过标准有差别。不能由此推算全年在线率。建议先小额短测，在同一网络连续三个晚上记录连接失败、卡顿和实际扣量。</p>
+</details></section>
+<footer>流量账本 · 2026-12-27 整理。价格以结算页为准。计算器离线运行，资料链接会打开外部网站，第三方网站可能含推广内容。</footer>
+</main>
+<dialog id="editor" aria-labelledby="editor-title">
+<div class="row"><h2 id="editor-title">生成推荐文案</h2><button id="close" aria-label="关闭">×</button></div>
+<p class="sub">根据当前预算生成对比清单。个人邀请链接可留空，仅在本页内存中处理。填入的链接会随文案公开，请勿使用订阅地址或凭证。</p>
+<div id="links" class="links"></div>
+<label for="preview">文案预览</label><textarea id="preview" rows="8" readonly></textarea>
+<div id="status" role="status"></div>
+<div class="row"><button id="copy">复制短文</button><button id="download" class="action">下载 Markdown ↓</button></div>
+</dialog>
+<script id="model">
+"use strict";
+const providers = [
+  {id:"jin", name:"锦云", color:"#3659d6", fit:"日常月付", period:"月", plans:[[50,600,"体验版"],[100,900,"日常版"]],
+    evidence:"12 月 26 日同一天，14:58 测试通过 12/20，20:00 通过 18/20，均速约 2.9 MB/s。部分地区有短时抖动。批次通过数不能换算为全年在线率。",
+    note:"适合先试晚间表现，部分地区有短时抖动。", price:"https://siilas.com/airport/jinyun/", review:"jinyun"},
+  {id:"miao", name:"秒秒云", color:"#07887b", fit:"低预算大流量", period:"30 天", plans:[[128,600,"探花"],[256,900,"榜眼"],[512,1600,"状元"]],
+    evidence:"11 月 9 日晚间的 4K 视频样本中，既有顺畅播放也有明显卡顿。12 月 13 日更新的是价格。若常看高清视频，建议先试一个周期。",
+    note:"同价位额度较大，晚间视频有卡顿记录。", price:"https://siilas.com/airport/miaomiaoyun/", review:"miaomiaoyun"},
+  {id:"ying", name:"百变小樱", color:"#8553bf", fit:"专线体验", period:"月", plans:[[200,2500,"Pro 初级"],[400,4800,"Pro 中级"],[1000,8800,"Pro 高级"]],
+    evidence:"12 月 14 日 21 时达标 46/54，22 时为 40/54。另一次 12 月 13 日 23:03 仅 32/54 达标。主力专线有较快样本，深夜要看常用线路。",
+    note:"部分专线扣量 1.5–2 倍，200 GB 约能传输 100–133 GB。", review:"baibianxiaoying"},
+  {id:"mo", name:"魔戒", color:"#c57129", fit:"低频备用", period:"总量", pack:true, plans:[[130,1990,"130 GB"],[210,2990,"210 GB"],[420,5200,"420 GB"]],
+    evidence:"10 月 25 日上午抽测中有可播放 4K 的线路，也有部分节点超时。缺少可比较的晚高峰数据。低频使用前先确认重购时的余量规则。",
+    note:"按总量使用，部分节点曾超时，晚高峰资料不足。", price:"https://routeclover.com/sites/mojie/", review:"mojie"}
+];
+const money=c=>"¥"+(c/100).toFixed(2).replace(/\.00$/,"");
+const reviewUrl=p=>"https://vpsknow.com/reviews/airports/"+p.review+"-airport-review/";
+const validFactors=[0.5,1,1.5,2,3];
+function choosePack(plans,need){
+  // 以分为单位。对每个剩余需求，逐一尝试加购不同面额的流量包。
+  const best=[{cost:0,cap:0,counts:plans.map(()=>0)}];
+  for(let i=1;i<=Math.ceil(need);i++){
+    let win=null;
+    plans.forEach(([size,price],j)=>{
+      const prev=best[Math.max(0,i-size)],cost=prev.cost+price,cap=prev.cap+size;
+      if(!win||cost<win.cost||(cost===win.cost&&cap>win.cap)){
+        const counts=prev.counts.slice();
+        counts[j]++;
+        win={cost,cap,counts};
+      }
+    });
+    best.push(win);
+  }
+  const result=best[best.length-1];
+  result.label=result.counts.map((count,i)=>count?plans[i][0]+" GB × "+count:"").filter(Boolean).join(" + ");
+  return result;
+}
+function quote(p,gb,periods,factor){
+  const need=gb*factor*(p.pack?periods:1);
+  let plan;
+  if(p.pack){
+    plan=choosePack(p.plans,need);
+  }else{
+    const chosen=p.plans.filter(([cap])=>cap>=need).sort((a,b)=>a[1]-b[1])[0];
+    if(!chosen)return {p,need,factor,cost:null,label:"所选档位不足"};
+    const [cap,cents,label]=chosen;
+    plan={cap,cost:cents*periods,label:label+" · "+cap+" GB"};
+  }
+  const unit=(plan.cost/(p.pack?1:periods)/plan.cap).toFixed(2);
+  return {p,need,factor,...plan,unit};
+}
+function compare(gb,periods,factors){
+  if(!Number.isInteger(gb)||gb<1||gb>999||![1,3,6,12].includes(periods))throw new Error("用量或周期超出范围");
+  return providers.map(p=>{
+    const factor=factors[p.id]??1;
+    if(!validFactors.includes(factor))throw new Error("倍率无效");
+    return quote(p,gb,periods,factor);
+  });
+}
+function publicLink(value){
+  const raw=value.trim();
+  if(!raw)return "";
+  let url,decoded=raw;
+  try{
+    url=new URL(raw);
+    for(let n=0;n<3 && /%[a-f\d]{2}/i.test(decoded);n++)decoded=decodeURIComponent(decoded);
+  }catch{return null}
+  if(url.protocol!=="https:"||!url.hostname.includes(".")||url.username||url.password||/[\s<>"'\\]/.test(raw))return null;
+  if(/subscribe|subscription|\/sub(?:[/?#&=]|$)|\/api\/|token|session|password|passwd|secret|auth_key|apikey|api_key|private_key|access_key|[\r\n]/i.test(decoded))return null;
+  return url.href;
+}
+function makeText(data,gb,periods,links,markdown){
+  const shown=data.filter(x=>x.cost!==null).sort((a,b)=>a.cost-b.cost);
+  const sponsored=shown.filter(x=>links[x.p.id]);
+  const lines=[(markdown?"# ":"")+"流量账本｜每期 "+gb+" GB，用 "+periods+" 期要花多少钱？",""];
+  if(sponsored.length)lines.push("推广说明：本文含个人邀请链接，通过链接购买我可能获得佣金。排序只按收录套餐的预计总支出计算。","");
+  if(markdown)lines.push("| 服务商 | 套餐 | 倍率 | 总支出 | 选择建议 |","| --- | --- | ---: | ---: | --- |");
+  for(const x of shown){
+    const {p,label,cost,factor}=x;
+    const note=p.fit+" · "+p.note;
+    lines.push(markdown?"| "+[p.name,label,factor+"×",money(cost),note].join(" | ")+" |":p.name+" · "+label+"（"+factor+"×）合计 "+money(cost)+"。"+note);
+  }
+  const missed=data.filter(x=>x.cost===null);
+  if(missed.length)lines.push("","收录档位不足："+missed.map(x=>x.p.name+"（"+x.factor+"×）").join("、")+"。");
+  if(sponsored.length){
+    lines.push("","个人邀请链接（推广）");
+    for(const {p} of sponsored)lines.push(markdown?"- ["+p.name+" 邀请入口](<"+links[p.id]+">)":p.name+" "+links[p.id]);
+  }
+  lines.push("","2026-12-27 整理。月付按期续费，秒秒云每期 30 天，魔戒按总量用完再购。价格以实际结算为准。第三方短测仅供参考，建议先小额试用。");
+  if(markdown){
+    lines.push("","## 依据");
+    for(const {p} of shown)lines.push("- ["+p.name+" · 测评]("+reviewUrl(p)+")"+(p.price?" · [套餐表]("+p.price+")":"")+"　"+p.evidence);
+  }
+  return lines.join("\n");
+}
+</script>
+<script id="app">
+"use strict";
+const $=id=>document.getElementById(id);
+let gb=100,periods=1,factors={},data=[];
+const who=p=>'<span class="who"><i class="dot" style="--tint:'+p.color+'"></i>'+p.name+'</span>';
+const optionList=f=>validFactors.map(v=>'<option value="'+v+'"'+(v===f?' selected':'')+'>'+v+'×</option>').join("");
+function choices(id,values,unit){
+  $(id).innerHTML=values.map(v=>'<button value="'+v+'">'+v+unit+'</button>').join("");
+  $(id).onclick=e=>{
+    if(e.target.tagName!=="BUTTON")return;
+    if(id==="quick")gb=Number(e.target.value);else periods=Number(e.target.value);
+    render();
+  };
+}
+function render(){
+  data=compare(gb,periods,factors);
+  $("amount").value=gb;
+  $("slider").value=gb;
+  for(const [id,val] of [["quick",gb],["duration",periods]]){
+    for(const b of $(id).children)b.setAttribute("aria-pressed",Number(b.value)===val);
+  }
+  $("total").textContent=periods+" 期 · 共 "+gb*periods+" GB";
+  const ranked=data.slice().sort((a,b)=>(a.cost??Infinity)-(b.cost??Infinity));
+  const max=Math.max(...ranked.map(x=>x.cost||0));
+  $("results").innerHTML=ranked.map(x=>{
+    const ok=x.cost!==null;
+    return '<div class="barline">'+who(x.p)+'<div><div class="bar"><i style="--tint:'+x.p.color+';width:'+(ok?x.cost*100/max:0)+'%"></i></div><div class="sub">'+x.label+(ok&&!x.p.pack?' × '+periods+' 期':'')+'</div></div>'+(ok?'<span class="money">'+money(x.cost)+'</span>':'<span class="na">额度不足</span>')+'</div>';
+  }).join("");
+  const best=ranked[0],winners=ranked.filter(x=>x.cost===best.cost).map(x=>x.p.name);
+  const enough=ranked.filter(x=>x.cost!==null).length;
+  $("summary").textContent=(enough===1?"仅有一组足额方案，需确认可重购。":"按当前用量，")+winners.join("、")+(winners.length>1?" 并列最低，":" ")+periods+" 期合计 "+money(best.cost)+"，平均每期 "+money(Math.round(best.cost/periods))+"。";
+  $("rows").innerHTML=data.map(x=>{
+    const p=x.p;
+    const vals=[who(p),x.label,"<select aria-label='"+p.name+"扣量倍率' data-pid='"+p.id+"'>"+optionList(x.factor)+"</select>",x.need+" / "+(x.cap??"—")+" GB",x.unit?"¥"+x.unit:"—"];
+    const titles=["服务商","所选套餐","扣量倍率","计费需求 / 额度","标称每 100 GB"];
+    return "<tr>"+vals.map((v,i)=>'<td data-title="'+titles[i]+'">'+v+"</td>").join("")+"</tr>";
+  }).join("");
+}
+$("rows").onchange=e=>{
+  const id=e.target.dataset.pid;
+  if(!id)return;
+  factors[id]=Number(e.target.value);
+  render();
+  $("rows").querySelector('[data-pid="'+id+'"]').focus({preventScroll:true});
+};
+$("amount").oninput=e=>{
+  if(e.target.validity.valid&&e.target.value){gb=Number(e.target.value);render()}
+};
+$("amount").onchange=e=>{gb=Math.max(1,Math.min(999,Math.round(Number(e.target.value)||gb)));render()};
+$("slider").oninput=e=>{gb=Number(e.target.value);render()};
+$("reset").onclick=()=>{gb=100;periods=1;factors={};render()};
+choices("quick",[10,50,100,200,500],"");
+choices("duration",[1,3,6,12]," 期");
+$("records").innerHTML=providers.map(p=>'<article class="card record"><div class="row"><h3>'+who(p)+'</h3><span class="sub">'+p.fit+'</span></div><p>'+p.evidence+'</p><a target="_blank" rel="noopener noreferrer" href="'+reviewUrl(p)+'">查看测评 ↗</a>'+(p.price?'<a target="_blank" rel="noopener noreferrer" href="'+p.price+'">核对套餐 ↗</a>':'')+'</article>').join("");
+$("catalog").innerHTML=providers.map(p=>'<p><strong>'+p.name+'（'+p.period+'）</strong>　'+p.plans.map(([size,price])=>money(price)+" / "+size+" GB").join("　")+'</p>').join("");
+$("links").innerHTML=providers.map(p=>'<label>'+p.name+'<input autocomplete="off" spellcheck="false" id="url-'+p.id+'" type="url" placeholder="https://…（选填）"></label>').join("");
+function draft(markdown=false){
+  const urls={};
+  $("status").textContent="";
+  for(const x of data){
+    const el=$("url-"+x.p.id);
+    el.disabled=x.cost===null;
+    if(el.disabled){el.placeholder="本次额度不足，跳过";continue}
+    el.placeholder="https://…（选填）";
+    urls[x.p.id]=publicLink(el.value);
+    if(urls[x.p.id]===null){
+      $("status").textContent=x.p.name+"：请填写可公开的 HTTPS 邀请链接，或留空。";
+      return "";
+    }
+  }
+  return makeText(data,gb,periods,urls,markdown);
+}
+function updateDraft(){
+  $("preview").value=draft();
+  $("copy").disabled=$("download").disabled=!$("preview").value;
+}
+$("open").onclick=()=>{updateDraft();$("editor").showModal()};
+$("close").onclick=()=>$("editor").close();
+$("links").oninput=updateDraft;
+$("copy").onclick=async()=>{
+  const s=draft();
+  if(!s)return;
+  try{
+    await navigator.clipboard.writeText(s);
+    $("status").textContent="短文已复制。";
+  }catch{
+    $("preview").focus();$("preview").select();
+    $("status").textContent="已选中文案，请按 Ctrl+C 或 ⌘C 复制。";
+  }
+};
+$("download").onclick=()=>{
+  const s=draft(true);
+  if(!s)return;
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([s+"\n"],{type:"text/markdown;charset=utf-8"}));
+  link.download="plan-comparison.md";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1500);
+};
+render();
+</script>
+</body>
+</html>
